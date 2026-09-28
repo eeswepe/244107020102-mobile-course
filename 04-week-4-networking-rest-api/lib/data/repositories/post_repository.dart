@@ -9,9 +9,19 @@ class PostRepository {
 
   Future<List<Post>> fetchPosts() async {
     final response = await _dio.get<List<dynamic>>('/posts');
-    final data = response.data ?? const <dynamic>[];
+    return _parsePosts(response.data);
+  }
 
-    return data
+  Future<List<Post>> fetchPostsPage({required int page, int limit = 10}) async {
+    final response = await _dio.get<List<dynamic>>(
+      '/posts',
+      queryParameters: {'_page': page, '_limit': limit},
+    );
+    return _parsePosts(response.data);
+  }
+
+  List<Post> _parsePosts(List<dynamic>? data) {
+    return (data ?? const <dynamic>[])
         .whereType<Map<String, dynamic>>()
         .map(Post.fromJson)
         .toList();
