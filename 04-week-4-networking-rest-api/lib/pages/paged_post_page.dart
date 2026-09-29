@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/network_errors.dart';
 import '../data/paged_posts.dart';
+import '../widgets/post_tile.dart';
 
 class PagedPostPage extends ConsumerStatefulWidget {
   const PagedPostPage({super.key});
@@ -72,18 +74,9 @@ class _PagedPostPageState extends ConsumerState<PagedPostPage> {
           }
 
           final post = state.items[index];
-          return ListTile(
-            leading: CircleAvatar(child: Text('${post.id}')),
-            title: Text(
-              post.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Text(
-              post.body,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+          return PostTile(
+            post: post,
+            onTap: () => context.push('/post/${post.id}', extra: post),
           );
         },
       ),

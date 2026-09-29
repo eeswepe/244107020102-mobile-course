@@ -1,17 +1,54 @@
-# week4_networking_rest_api
+# Week 4: Networking & REST API
 
-A new Flutter project.
+Flutter app untuk mengambil data posts dan comments dari JSONPlaceholder.
 
-## Getting Started
+## Tujuan
 
-This project is a starting point for a Flutter application.
+Menerapkan komunikasi REST API pada aplikasi Flutter menggunakan Dio,
+repository pattern, dan Riverpod. Project ini juga melatih penanganan state
+asynchronous, error jaringan, pagination, testing, serta penggunaan bantuan
+AI yang tetap diverifikasi secara manual.
 
-A few resources to get you started if this is your first Flutter project:
+## Stack Teknologi
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter dan Dart
+- Dio untuk HTTP client
+- flutter_riverpod untuk state management
+- go_router untuk navigasi detail post
+- JSONPlaceholder sebagai REST API dummy
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Fitur
+
+- Dio client terpusat dengan base URL dan timeout.
+- Model `Post` dan `Comment` dengan parsing aman terhadap field yang hilang.
+- Repository pattern untuk posts dan comments.
+- Riverpod `AsyncNotifier` untuk state asynchronous.
+- Pagination dengan infinite scroll, guard request ganda, dan end state.
+- Detail post dengan GoRouter dan daftar komentar.
+- Loading, error, empty, dan success state.
+- Unit test dan widget test tanpa request internet.
+
+## Menjalankan
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Verifikasi
+
+```bash
+flutter analyze
+flutter test
+```
+
+Hasil verifikasi terakhir:
+
+- `flutter analyze`: tidak ada issue.
+- `flutter test`: seluruh 14 test berhasil.
+- Screenshot device tersedia di folder `screenshots/`.
+
+## Dokumentasi
+
+- [AI Challenge, refactoring, dan testing](docs/ai-challenge.md)
+- [Refleksi](docs/refleksi.md)
