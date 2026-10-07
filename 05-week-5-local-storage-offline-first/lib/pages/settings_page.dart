@@ -81,6 +81,14 @@ class SettingsPage extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/notes'),
           ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.cloud_download_outlined),
+            title: const Text('Postingan cache-first'),
+            subtitle: const Text('Cache lokal + refresh jaringan di background'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/posts'),
+          ),
         ],
       ),
     );

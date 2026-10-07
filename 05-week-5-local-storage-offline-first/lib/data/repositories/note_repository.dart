@@ -68,4 +68,18 @@ class NoteRepository {
     final db = await _openDb();
     await db.update('notes', {'dirty': 0}, where: 'dirty = 1');
   }
+
+  /// Simulasi sinkronisasi antrean catatan kotor.
+  ///
+  /// Pada project nyata, setiap catatan `dirty` dikirim ke REST API di sini
+  /// dan baru ditandai bersih setelah server menjawab 2xx. Karena codelab ini
+  /// belum punya backend tulis, server disimulasikan dengan delay.
+  Future<int> syncNotes() async {
+    final dirtyCount = await countDirty();
+    if (dirtyCount == 0) return 0;
+
+    await Future<void>.delayed(const Duration(seconds: 1));
+    await markAllSynced();
+    return dirtyCount;
+  }
 }

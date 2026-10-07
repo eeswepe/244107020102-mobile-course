@@ -38,6 +38,20 @@ class NotesNotifier extends AsyncNotifier<List<Note>> {
       return repository.fetchNotes();
     });
   }
+
+  /// Mengirim antrean catatan kotor ke server (disimulasikan) dan
+  /// mengembalikan jumlah catatan yang berhasil disinkronkan.
+  Future<int> syncNotes() async {
+    final repository = ref.read(noteRepositoryProvider);
+    final dirtyCount = await repository.countDirty();
+    if (dirtyCount == 0) return 0;
+
+    state = await AsyncValue.guard(() async {
+      await repository.syncNotes();
+      return repository.fetchNotes();
+    });
+    return dirtyCount;
+  }
 }
 
 final notesProvider = AsyncNotifierProvider<NotesNotifier, List<Note>>(

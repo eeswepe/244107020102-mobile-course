@@ -1,7 +1,20 @@
 import 'package:dio/dio.dart';
 import 'package:sqflite/sqflite.dart' show DatabaseException;
 
+/// Error buatan untuk mode offline yang dipicu toggle `forceOffline`.
+class OfflineSimulationError implements Exception {
+  const OfflineSimulationError();
+
+  @override
+  String toString() => 'Mode offline simulasi aktif.';
+}
+
 String friendlyErrorMessage(Object error) {
+  if (error is OfflineSimulationError) {
+    return 'Mode offline simulasi aktif: refresh jaringan dilewati, '
+        'data yang tampil berasal dari cache lokal.';
+  }
+
   if (error is DioException) {
     switch (error.type) {
       case DioExceptionType.connectionTimeout:

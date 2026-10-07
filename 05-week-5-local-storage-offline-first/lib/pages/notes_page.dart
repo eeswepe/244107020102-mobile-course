@@ -33,6 +33,11 @@ class NotesPage extends ConsumerWidget {
             ),
           ),
           IconButton(
+            tooltip: 'Sinkronkan catatan belum tersinkron',
+            icon: const Icon(Icons.sync),
+            onPressed: () => _sync(context, ref),
+          ),
+          IconButton(
             tooltip: 'Pengaturan',
             icon: const Icon(Icons.settings),
             onPressed: () => context.go('/'),
@@ -90,6 +95,23 @@ class NotesPage extends ConsumerWidget {
         error: (error, _) => _NotesError(
           message: friendlyErrorMessage(error),
           onRetry: () => ref.invalidate(notesProvider),
+        ),
+      ),
+    );
+  }
+
+  /// Menjalankan antrean sinkronisasi catatan kotor, lalu melaporkan
+  /// hasilnya ke pengguna.
+  Future<void> _sync(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final synced = await ref.read(notesProvider.notifier).syncNotes();
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          synced == 0
+              ? 'Tidak ada catatan yang perlu disinkronkan.'
+              : '$synced catatan berhasil disinkronkan.',
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'data/prefs.dart';
 import 'data/prefs_providers.dart';
 import 'pages/notes_page.dart';
+import 'pages/posts_page.dart';
 import 'pages/settings_page.dart';
 
 GoRouter createAppRouter() {
@@ -12,6 +13,7 @@ GoRouter createAppRouter() {
     routes: [
       GoRoute(path: '/', builder: (context, state) => const SettingsPage()),
       GoRoute(path: '/notes', builder: (context, state) => const NotesPage()),
+      GoRoute(path: '/posts', builder: (context, state) => const PostsPage()),
     ],
   );
 }
