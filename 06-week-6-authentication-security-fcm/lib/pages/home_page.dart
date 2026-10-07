@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../data/api_errors.dart';
 import '../data/token_store.dart';
 import '../providers/auth_provider.dart';
+import '../messaging/push_service.dart';
 import '../providers/profile_provider.dart';
+import '../providers/push_provider.dart';
 import '../routes.dart';
 
 /// Halaman utama: bukti sesi terautentikasi dan jalur refresh token.
@@ -110,6 +112,8 @@ class HomePage extends ConsumerWidget {
             const SizedBox(height: 16),
             const _TokenPreview(),
             const SizedBox(height: 16),
+            const _PushCard(),
+            const SizedBox(height: 16),
             Text(
               'Pengumuman',
               style: Theme.of(context).textTheme.titleMedium,
@@ -131,8 +135,78 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-/// Menampilkan token dalam bentuk terpotong saja, sebagai bukti bahwa token
-/// tidak pernah dicetak utuh.
+/// Kartu bukti status FCM: izin, token (terpotong), langganan topik, dan
+/// apakah token sudah terkirim ke backend.
+class _PushCard extends ConsumerWidget {
+  const _PushCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final push = ref.watch(pushProvider);
+
+    return Card(
+      child: push.when(
+        loading: () => const ListTile(
+          leading: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          title: Text('Menyiapkan notifikasi…'),
+        ),
+        error: (error, _) => ListTile(
+          leading: const Icon(Icons.notifications_off_outlined),
+          title: const Text('Notifikasi belum aktif'),
+          subtitle: Text(friendlyApiError(error)),
+        ),
+        data: (state) => Column(
+          children: [
+            ListTile(
+              leading: Icon(
+                state.permissionGranted
+                    ? Icons.notifications_active_outlined
+                    : Icons.notifications_off_outlined,
+              ),
+              title: const Text('Izin notifikasi'),
+              trailing: Text(state.permissionGranted ? 'Diberikan' : 'Ditolak'),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.confirmation_number_outlined),
+              title: const Text('Token FCM'),
+              subtitle: Text(state.maskedToken),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.podcasts_outlined),
+              title: Text('Topik $kAnnouncementTopic'),
+              trailing: Text(state.subscribed ? 'Berlangganan' : 'Belum'),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.cloud_upload_outlined),
+              title: const Text('Token terkirim ke POST /devices'),
+              trailing: Text(
+                state.registeredWithBackend ? 'Ya' : 'Belum',
+              ),
+            ),
+            if (state.error != null)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  friendlyApiError(state.error!),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _TokenPreview extends ConsumerWidget {
   const _TokenPreview();
 

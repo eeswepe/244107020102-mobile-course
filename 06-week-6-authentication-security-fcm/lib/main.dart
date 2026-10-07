@@ -1,11 +1,15 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'messaging/push_service.dart';
 import 'pages/announcement_page.dart';
 import 'pages/home_page.dart';
 import 'pages/login_page.dart';
 import 'providers/auth_provider.dart';
+import 'providers/push_provider.dart';
 import 'routes.dart';
 
 /// Menjembatani perubahan status login Riverpod ke GoRouter.
@@ -35,7 +39,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefreshNotifier(ref);
   ref.onDispose(refresh.dispose);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: AppRoutes.home,
     refreshListenable: refresh,
     redirect: (context, state) {
@@ -63,21 +67,54 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  // Handler klik notifikasi didaftarkan setelah router siap, agar
+  // getInitialMessage() (state terminated) bisa langsung mengarahkan rute.
+  final push = ref.watch(pushServiceProvider);
+  push.listenForeground(router.go);
+
+  return router;
 });
 
-void main() => runApp(const ProviderScope(child: CampusNotifyApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
 
-class CampusNotifyApp extends ConsumerWidget {
+  // Handler background harus didaftarkan sebelum runApp agar pesan saat
+  // aplikasi terminated tidak hilang.
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
+  runApp(const ProviderScope(child: CampusNotifyApp()));
+}
+
+class CampusNotifyApp extends ConsumerStatefulWidget {
   const CampusNotifyApp({super.key, this.routerConfig});
 
   final GoRouter? routerConfig;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CampusNotifyApp> createState() => _CampusNotifyAppState();
+}
+
+class _CampusNotifyAppState extends ConsumerState<CampusNotifyApp> {
+  @override
+  void initState() {
+    super.initState();
+    // Rute dari notifikasi saat aplikasi terminated hanya bisa dibaca sekali,
+    // jadi diproses setelah frame pertama agar router siap menerima `go`.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _handleTerminated());
+  }
+
+  Future<void> _handleTerminated() async {
+    final GoRouter router = widget.routerConfig ?? ref.read(routerProvider);
+    await ref.read(pushServiceProvider).handleTerminated(router.go);
+  }
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Campus Notify',
       debugShowCheckedModeBanner: false,
-      routerConfig: routerConfig ?? ref.watch(routerProvider),
+      routerConfig: widget.routerConfig ?? ref.watch(routerProvider),
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
