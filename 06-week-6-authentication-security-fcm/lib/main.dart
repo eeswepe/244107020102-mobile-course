@@ -73,6 +73,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   final push = ref.watch(pushServiceProvider);
   push.listenForeground(router.go);
 
+  // Klik banner lokal (foreground) diteruskan lewat stream ini.
+  final subscription = push.deepLinks.listen(router.go);
+  ref.onDispose(subscription.cancel);
+
   return router;
 });
 

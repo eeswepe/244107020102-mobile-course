@@ -51,6 +51,15 @@ class PushService {
   final FirebaseMessaging _messaging;
   final FlutterLocalNotificationsPlugin _local;
 
+  /// Rute dari klik notifikasi lokal (foreground).
+  ///
+  /// Tanpa stream ini, payload klik hanya tersimpan dan tidak pernah
+  /// dieksekusi, sehingga banner bisa diketuk tetapi aplikasi tidak berpindah
+  /// halaman.
+  final _deepLinkController = StreamController<String>.broadcast();
+
+  Stream<String> get deepLinks => _deepLinkController.stream;
+
   /// Token terakhir yang dikirim ke backend, dipakai UI sebagai bukti.
   String? lastToken;
 
@@ -101,8 +110,12 @@ class PushService {
     await _local.initialize(
       settings: const InitializationSettings(android: android, iOS: ios),
       onDidReceiveNotificationResponse: (response) {
-        // Klik banner foreground -> simpan payload, router yang mengeksekusi.
+        // Klik banner foreground -> langsung diteruskan ke router lewat
+        // stream, bukan hanya disimpan.
         pendingDeepLink = response.payload;
+        if (response.payload != null) {
+          _deepLinkController.add(response.payload!);
+        }
       },
     );
   }
@@ -167,16 +180,33 @@ class PushService {
   }
 
   /// Terminated: aplikasi dibuka dari notifikasi.
+  ///
+  /// Dua sumber diperiksa: pesan FCM (`getInitialMessage`) dan notifikasi
+  /// lokal yang dibuat aplikasi sendiri saat foreground
+  /// (`getNotificationAppLaunchDetails`).
   Future<void> handleTerminated(void Function(String route) go) async {
     final initial = await _messaging.getInitialMessage();
     if (initial != null) {
       go(routeFromMessage(initial.data));
       return;
     }
+
+    final launchDetails = await _local.getNotificationAppLaunchDetails();
+    final launchPayload = launchDetails?.notificationResponse?.payload;
+    if (launchDetails?.didNotificationLaunchApp == true &&
+        launchPayload != null) {
+      go(launchPayload);
+      return;
+    }
+
     final pending = pendingDeepLink;
     if (pending != null) {
       pendingDeepLink = null;
       go(pending);
     }
+  }
+
+  void dispose() {
+    _deepLinkController.close();
   }
 }
