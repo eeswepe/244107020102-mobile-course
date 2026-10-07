@@ -1,18 +1,10 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'api_client.dart';
 import 'models/post.dart';
 import 'network_errors.dart';
-import 'repositories/post_repository.dart';
-
-final dioProvider = Provider<Dio>((ref) => createDio());
-
-final postRepositoryProvider = Provider<PostRepository>(
-  (ref) => PostRepository(dio: ref.watch(dioProvider)),
-);
+import 'providers.dart';
 
 /// Toggle simulasi offline yang deterministik.
 ///
@@ -65,19 +57,18 @@ class PostsSnapshot {
 class PostsNotifier extends AsyncNotifier<PostsSnapshot> {
   @override
   Future<PostsSnapshot> build() async {
-    final repository = ref.watch(postRepositoryProvider);
-    final cached = await repository.readCachedPosts();
-    final cachedAt = await repository.readCachedAt();
+    final sync = ref.watch(syncServiceProvider);
+    final cached = await sync.loadPostsCacheFirst();
+    final cachedAt = await sync.readCachedAt();
 
     // 1. Kembalikan cache segera supaya UI tidak blank saat offline.
     // 2. Refresh dari jaringan di background, lalu simpan hasilnya.
-    unawaited(_refreshInBackground(repository));
+    unawaited(_refreshInBackground());
 
     return PostsSnapshot(posts: cached, cachedAt: cachedAt, fromCache: true);
   }
 
   Future<void> refresh() async {
-    final repository = ref.read(postRepositoryProvider);
     final current = state.value ?? const PostsSnapshot(posts: []);
 
     if (ref.read(forceOfflineProvider)) {
@@ -92,20 +83,13 @@ class PostsNotifier extends AsyncNotifier<PostsSnapshot> {
 
     state = AsyncData(current.copyWith(refreshing: true, clearError: true));
     try {
-      final posts = await repository.fetchPosts();
-      await repository.savePosts(posts);
-      state = AsyncData(
-        PostsSnapshot(
-          posts: posts,
-          cachedAt: await repository.readCachedAt(),
-        ),
-      );
+      state = AsyncData(await _fetchAndCache());
     } catch (error) {
       state = AsyncData(current.copyWith(refreshing: false, error: error));
     }
   }
 
-  Future<void> _refreshInBackground(PostRepository repository) async {
+  Future<void> _refreshInBackground() async {
     if (ref.read(forceOfflineProvider)) {
       state = AsyncData(
         (state.value ?? const PostsSnapshot(posts: [])).copyWith(
@@ -117,14 +101,7 @@ class PostsNotifier extends AsyncNotifier<PostsSnapshot> {
     }
 
     try {
-      final posts = await repository.fetchPosts();
-      await repository.savePosts(posts);
-      state = AsyncData(
-        PostsSnapshot(
-          posts: posts,
-          cachedAt: await repository.readCachedAt(),
-        ),
-      );
+      state = AsyncData(await _fetchAndCache());
     } catch (error) {
       // Data cache tetap ditampilkan; kegagalan refresh hanya dilaporkan.
       final current = state.value ?? const PostsSnapshot(posts: []);
@@ -132,6 +109,12 @@ class PostsNotifier extends AsyncNotifier<PostsSnapshot> {
         current.copyWith(refreshing: false, fromCache: true, error: error),
       );
     }
+  }
+
+  Future<PostsSnapshot> _fetchAndCache() async {
+    final sync = ref.read(syncServiceProvider);
+    final posts = await sync.refreshPosts();
+    return PostsSnapshot(posts: posts, cachedAt: await sync.readCachedAt());
   }
 }
 

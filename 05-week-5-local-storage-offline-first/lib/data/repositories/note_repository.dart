@@ -20,6 +20,20 @@ class NoteRepository {
     return rows.map(Note.fromMap).toList();
   }
 
+  /// Dipakai halaman detail `/note/:id` agar data dibaca ulang dari database,
+  /// bukan dari state halaman daftar.
+  Future<Note?> fetchNote(int id) async {
+    final db = await _openDb();
+    final rows = await db.query(
+      'notes',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return Note.fromMap(rows.first);
+  }
+
   Future<Note> addNote({required String title, String body = ''}) async {
     final db = await _openDb();
     final note = Note(
@@ -67,19 +81,5 @@ class NoteRepository {
   Future<void> markAllSynced() async {
     final db = await _openDb();
     await db.update('notes', {'dirty': 0}, where: 'dirty = 1');
-  }
-
-  /// Simulasi sinkronisasi antrean catatan kotor.
-  ///
-  /// Pada project nyata, setiap catatan `dirty` dikirim ke REST API di sini
-  /// dan baru ditandai bersih setelah server menjawab 2xx. Karena codelab ini
-  /// belum punya backend tulis, server disimulasikan dengan delay.
-  Future<int> syncNotes() async {
-    final dirtyCount = await countDirty();
-    if (dirtyCount == 0) return 0;
-
-    await Future<void>.delayed(const Duration(seconds: 1));
-    await markAllSynced();
-    return dirtyCount;
   }
 }

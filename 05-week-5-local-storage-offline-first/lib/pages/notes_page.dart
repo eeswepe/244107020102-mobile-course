@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../data/formatters.dart';
-import '../data/local/note.dart';
 import '../data/network_errors.dart';
 import '../data/note_providers.dart';
 import '../widgets/note_form_dialog.dart';
+import '../widgets/note_tile.dart';
 
 /// Halaman catatan yang membaca dan menulis langsung ke SQLite lewat provider.
 ///
@@ -61,32 +60,9 @@ class NotesPage extends ConsumerWidget {
             separatorBuilder: (_, _) => const Divider(height: 1),
             itemBuilder: (context, index) {
               final note = items[index];
-              return ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: note.dirty
-                      ? Theme.of(context).colorScheme.errorContainer
-                      : null,
-                  child: Icon(
-                    note.dirty ? Icons.cloud_off : Icons.check,
-                    size: 18,
-                  ),
-                ),
-                title: Text(
-                  note.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Text(
-                  note.dirty
-                      ? 'Belum tersinkron • ${formatDateTime(note.updatedAt)}'
-                      : formatDateTime(note.updatedAt),
-                ),
-                onTap: () => _showNoteDialog(context, ref, note: note),
-                trailing: IconButton(
-                  tooltip: 'Hapus',
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _delete(context, ref, note),
-                ),
+              return NoteTile(
+                note: note,
+                onTap: () => context.push('/note/${note.id}'),
               );
             },
           );
@@ -117,38 +93,15 @@ class NotesPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _delete(
-    BuildContext context,
-    WidgetRef ref,
-    Note note,
-  ) async {
-    final id = note.id;
-    if (id == null) return;
-
-    await ref.read(notesProvider.notifier).deleteNote(id);
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('"${note.title}" dihapus.')),
-    );
-  }
-
-  /// Dialog yang dipakai untuk menambah dan mengubah catatan.
-  Future<void> _showNoteDialog(
-    BuildContext context,
-    WidgetRef ref, {
-    Note? note,
-  }) async {
-    final draft = await NoteFormDialog.show(context, note: note);
+  /// Dialog tambah catatan; ubah/hapus dilakukan di halaman detail.
+  Future<void> _showNoteDialog(BuildContext context, WidgetRef ref) async {
+    final draft = await NoteFormDialog.show(context);
     if (draft == null) return;
 
-    final notifier = ref.read(notesProvider.notifier);
-    if (note == null) {
-      await notifier.addNote(title: draft.title, body: draft.body);
-    } else {
-      await notifier.updateNote(
-        note.copyWith(title: draft.title, body: draft.body),
-      );
-    }
+    await ref.read(notesProvider.notifier).addNote(
+          title: draft.title,
+          body: draft.body,
+        );
   }
 }
 

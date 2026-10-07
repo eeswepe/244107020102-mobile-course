@@ -1,11 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'local/note.dart';
-import 'repositories/note_repository.dart';
-
-final noteRepositoryProvider = Provider<NoteRepository>(
-  (ref) => NoteRepository(),
-);
+import 'providers.dart';
 
 class NotesNotifier extends AsyncNotifier<List<Note>> {
   @override
@@ -42,15 +38,11 @@ class NotesNotifier extends AsyncNotifier<List<Note>> {
   /// Mengirim antrean catatan kotor ke server (disimulasikan) dan
   /// mengembalikan jumlah catatan yang berhasil disinkronkan.
   Future<int> syncNotes() async {
-    final repository = ref.read(noteRepositoryProvider);
-    final dirtyCount = await repository.countDirty();
-    if (dirtyCount == 0) return 0;
+    final synced = await ref.read(syncServiceProvider).syncNotes();
+    if (synced == 0) return 0;
 
-    state = await AsyncValue.guard(() async {
-      await repository.syncNotes();
-      return repository.fetchNotes();
-    });
-    return dirtyCount;
+    state = AsyncData(await ref.read(noteRepositoryProvider).fetchNotes());
+    return synced;
   }
 }
 
@@ -59,9 +51,16 @@ final notesProvider = AsyncNotifierProvider<NotesNotifier, List<Note>>(
   retry: (retryCount, error) => null,
 );
 
-/// Jumlah catatan yang belum tersinkron, dihitung repository setiap kali
-/// daftar catatan berubah.
+/// Jumlah catatan yang belum tersinkron, dihitung ulang setiap kali daftar
+/// catatan berubah.
 final dirtyCountProvider = FutureProvider<int>((ref) async {
   await ref.watch(notesProvider.future);
   return ref.watch(noteRepositoryProvider).countDirty();
+});
+
+/// Catatan tunggal untuk halaman detail `/note/:id`, dibaca ulang dari
+/// repository lokal alih-alih dari state halaman daftar.
+final noteDetailProvider = FutureProvider.family<Note?, int>((ref, id) async {
+  await ref.watch(notesProvider.future);
+  return ref.watch(noteRepositoryProvider).fetchNote(id);
 });
