@@ -8,22 +8,12 @@ import '../models/profile_model.dart';
 
 /// Implementasi [ProfileRepository] di atas REST API kampus.
 ///
-/// [unauthorizedHits] disuntikkan sebagai fungsi, bukan sebagai objek
-/// `MockCampusApi`. Lapisan data dengan begitu tidak bergantung pada kelas
-/// alat pengembangan, dan pada aplikasi nyata cukup diganti dengan
-/// `() => 0` atau dihapus bersama tombol demonya.
+/// Tidak ada satu pun `DioException` yang bocor ke atas: semuanya dipetakan
+/// lewat [mapToFailure] menjadi [Failure].
 class ProfileRepositoryImpl implements ProfileRepository {
-  const ProfileRepositoryImpl(this._dio, {this.unauthorizedHits});
+  const ProfileRepositoryImpl(this._dio);
 
   final Dio _dio;
-
-  /// Berapa kali server menjawab 401 selama pemanggilan terakhir.
-  final int Function()? unauthorizedHits;
-
-  /// Diagnostik dari pemanggilan terakhir. Dibaca presentation **setelah**
-  /// [fetch] selesai; tidak ikut masuk ke entity [Profile] karena ia bukan
-  /// bagian dari data profil.
-  int get lastUnauthorizedHits => unauthorizedHits?.call() ?? 0;
 
   @override
   Future<({Profile? profile, Failure? failure})> fetch() async {

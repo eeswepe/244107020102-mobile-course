@@ -7,7 +7,7 @@
 /// ditangani.
 ///
 /// File ini murni Dart: tanpa import Flutter, Dio, atau Firebase.
-sealed class Failure {
+sealed class Failure implements Exception {
   const Failure(this.message);
 
   /// Pesan yang aman ditampilkan ke pengguna.
@@ -15,6 +15,11 @@ sealed class Failure {
   /// Sengaja tidak pernah memuat token, URL lengkap, atau isi response, agar
   /// tidak bocor ke logcat maupun screenshot.
   final String message;
+
+  /// `AsyncValue.guard` dan `SnackBar` menampilkan error lewat `toString()`;
+  /// tanpa ini pengguna melihat `Instance of 'NetworkFailure'`.
+  @override
+  String toString() => message;
 }
 
 /// Kegagalan pada penyimpanan lokal perangkat (secure storage, database).
@@ -46,3 +51,11 @@ class PermissionFailure extends Failure {
 class UnknownFailure extends Failure {
   const UnknownFailure([super.message = 'Terjadi kesalahan tak terduga.']);
 }
+
+/// Mengambil [Failure] dari error yang mungkin bukan [Failure].
+///
+/// Provider melempar [Failure] apa adanya, tetapi error bisa juga datang dari
+/// tempat lain (mis. bug). Dalam kasus itu UI tetap menampilkan pesan umum,
+/// bukan detail internal yang bisa membocorkan path atau isi response.
+Failure asFailure(Object error) =>
+    error is Failure ? error : const UnknownFailure();

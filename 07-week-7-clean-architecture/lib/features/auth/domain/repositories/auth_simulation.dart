@@ -13,6 +13,4 @@ abstract class AuthSimulation {
   /// Membuat [AuthRepository.refresh] selalu gagal, seolah server mencabut
   /// refresh token.
   void killRefreshToken();
-
-  void restoreRefreshToken();
 }

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/api_errors.dart';
-import '../data/token_store.dart';
-import '../providers/auth_provider.dart';
+import '../../../../core/format.dart';
+import '../../../../core/validators.dart';
+import '../providers/auth_providers.dart';
 
-/// Halaman login. Hanya berbicara dengan provider; token tidak pernah
-/// disentuh langsung dari widget.
+/// Halaman login.
+///
+/// Aturan validasi diambil dari `core/validators.dart`, bukan ditulis ulang di
+/// dalam `build()` seperti sebelum refactor. Widget ini tidak tahu apa pun
+/// tentang token, secure storage, maupun Dio.
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
@@ -15,7 +18,8 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-  final _emailController = TextEditingController(text: 'mahasiswa@polinema.ac.id');
+  final _emailController =
+      TextEditingController(text: 'mahasiswa@polinema.ac.id');
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _obscure = true;
@@ -44,7 +48,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       final error = next.error;
       if (error != null && previous?.error != error) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(friendlyApiError(error))),
+          // Failure.toString() mengembalikan pesannya, jadi tidak perlu lagi
+          // memanggil pemeta error dari lapisan data.
+          SnackBar(content: Text('$error')),
         );
       }
     });
@@ -85,8 +91,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       labelText: 'Email',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) =>
-                        (value ?? '').contains('@') ? null : 'Email tidak valid',
+                    validator: emailError,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -103,14 +108,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ),
-                    validator: (value) => (value ?? '').length >= 6
-                        ? null
-                        : 'Minimal 6 karakter',
+                    validator: passwordError,
                   ),
                   const SizedBox(height: 20),
                   FilledButton(
-                    onPressed:
-                        authState.isLoading ? null : _submit,
+                    onPressed: authState.isLoading ? null : _submit,
                     child: authState.isLoading
                         ? const SizedBox(
                             width: 20,
@@ -122,7 +124,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   const SizedBox(height: 16),
                   Text(
                     'Token disimpan di secure storage dan hanya ditampilkan '
-                    'dalam bentuk terpotong (${TokenStore.mask('mock-access-for-a@b.c')}).',
+                    'dalam bentuk terpotong '
+                    '(${maskToken('mock-access-for-a@b.c', prefix: 4)}).',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),

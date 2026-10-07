@@ -56,7 +56,4 @@ class AuthRepositoryImpl implements AuthRepository, AuthSimulation {
 
   @override
   void killRefreshToken() => _api.killRefreshToken();
-
-  @override
-  void restoreRefreshToken() => _api.restoreRefreshToken();
 }

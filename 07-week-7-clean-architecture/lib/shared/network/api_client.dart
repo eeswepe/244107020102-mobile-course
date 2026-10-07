@@ -19,6 +19,7 @@ Dio buildApiClient({
   required SessionRepository sessions,
   required AuthRepository auth,
   required void Function() onSessionExpired,
+  void Function()? onSessionRefreshed,
   HttpClientAdapter? adapter,
 }) {
   final dio = Dio(
@@ -65,6 +66,7 @@ Dio buildApiClient({
           await sessions.save(
             Session(access: renewed.access!, refresh: session.refresh),
           );
+          onSessionRefreshed?.call();
           options.extra[_retriedKey] = true;
           options.headers['Authorization'] = 'Bearer ${renewed.access}';
           final retry = await dio.fetch<dynamic>(options);

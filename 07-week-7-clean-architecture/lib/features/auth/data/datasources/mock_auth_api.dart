@@ -13,8 +13,6 @@ class MockAuthApi {
 
   void killRefreshToken() => _refreshAlive = false;
 
-  void restoreRefreshToken() => _refreshAlive = true;
-
   Future<({String access, String refresh})> login({
     required String email,
     required String password,
