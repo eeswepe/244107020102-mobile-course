@@ -44,7 +44,5 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Rahasia Firebase: repo ini publik, jadi konfigurasi Firebase tidak
-# ikut di-commit. Buat sendiri lewat:
-#   firebase apps:sdkconfig ANDROID <appId> --out android/app/google-services.json
-android/app/google-services.json
+# Catatan: kredensial Firebase (google-services.json) sudah di-ignore oleh
+# .gitignore di root repository. Cara membuatnya ada di README.

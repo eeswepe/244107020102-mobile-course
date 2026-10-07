@@ -36,6 +36,56 @@
 **/app.*.symbols
 **/app.*.map.json
 
+# ---------------------------------------------------------------------------
+# RAHASIA — jangan pernah di-commit
+#
+# Repository ini publik. Semua yang di bawah ditulis eksplisit (bukan hanya
+# mengandalkan aturan `**/android/` di atas), supaya kalau nanti folder
+# platform mulai di-track, kredensial tidak ikut terbawa.
+# ---------------------------------------------------------------------------
+
+# Konfigurasi Firebase untuk aplikasi klien
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_options.dart
+
+# Service account Firebase/Google Cloud.
+# Kunci ini memberi akses admin penuh ke project, jauh lebih berbahaya
+# daripada kunci klien di google-services.json.
+**/*adminsdk*.json
+**/*serviceaccount*.json
+**/*service-account*.json
+**/*-credentials.json
+**/application_default_credentials.json
+
+# Kredensial CLI dan konfigurasi lokal Firebase
+**/.firebaserc.local
+**/firebase-tools.json
+**/.firebase/
+**/firestore.indexes.local.json
+
+# Penandatanganan Android
+**/*.jks
+**/*.keystore
+**/key.properties
+**/upload-keystore.jks
+
+# Variabel lingkungan
+**/.env
+**/.env.*
+!**/.env.example
+
+# Arsip dan dump yang sering memuat kredensial
+**/*.p12
+**/*.p8
+**/*.mobileprovision
+**/*.ovpn
+
+# ---------------------------------------------------------------------------
+# Artefak kerja lokal (tidak untuk repo)
+# ---------------------------------------------------------------------------
+**/.tmp/
+.ai_raw.md
 
 _template-week
 
