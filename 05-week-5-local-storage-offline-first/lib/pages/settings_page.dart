@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../data/formatters.dart';
 import '../data/network_errors.dart';
 import '../data/prefs_providers.dart';
 
@@ -47,7 +49,7 @@ class SettingsPage extends ConsumerWidget {
               leading: const Icon(Icons.history),
               title: const Text('Terakhir dibuka'),
               subtitle: Text(
-                value == null ? 'Belum pernah dibuka' : _formatDateTime(value),
+                value == null ? 'Belum pernah dibuka' : formatDateTime(value),
               ),
               trailing: IconButton(
                 tooltip: 'Tandai dibuka sekarang',
@@ -71,14 +73,16 @@ class SettingsPage extends ConsumerWidget {
               subtitle: Text(friendlyErrorMessage(error)),
             ),
           ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.sticky_note_2_outlined),
+            title: const Text('Catatan offline'),
+            subtitle: const Text('CRUD catatan di SQLite perangkat'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/notes'),
+          ),
         ],
       ),
     );
   }
-}
-
-String _formatDateTime(DateTime value) {
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(value.day)}/${two(value.month)}/${value.year} '
-      '${two(value.hour)}:${two(value.minute)}:${two(value.second)}';
 }

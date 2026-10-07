@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import 'data/prefs.dart';
 import 'data/prefs_providers.dart';
+import 'pages/notes_page.dart';
 import 'pages/settings_page.dart';
 
 GoRouter createAppRouter() {
   return GoRouter(
     routes: [
       GoRoute(path: '/', builder: (context, state) => const SettingsPage()),
+      GoRoute(path: '/notes', builder: (context, state) => const NotesPage()),
     ],
   );
 }
