@@ -1,0 +1,8 @@
+# Konfigurasi Gitleaks untuk repo ini.
+# Aturan bawaan tetap dipakai; hanya fixture sintetis yang dikecualikan.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "JWT sintetis di test sanitasi telemetri: nilainya palsu dan dipakai untuk membuktikan filter PII menghapus pola JWT dari event Analytics."
+regexes = ['''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxMjM0NSJ9\.signature123''']

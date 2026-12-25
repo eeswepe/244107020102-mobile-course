@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - '15-week-15-secure-mobile-development/**'
+      - '.gitleaks.toml'
       - '.github/workflows/flutter-week15-security.yml'
   pull_request:
     paths:
       - '15-week-15-secure-mobile-development/**'
+      - '.gitleaks.toml'
       - '.github/workflows/flutter-week15-security.yml'
   workflow_dispatch:
 
@@ -87,6 +89,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          GITLEAKS_CONFIG: .gitleaks.toml
 
   dependency-audit:
     name: dependency-audit
