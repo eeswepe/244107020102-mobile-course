@@ -8,8 +8,20 @@
 **/*.swp
 
 # Semua hasil generate Flutter di dalam folder minggu.
-# Yang sengaja tetap di-track: lib/ dan test/.
-**/android/
+# Minggu 1-11 tetap hanya lib/ + test/.
+# Minggu 12-15 di-track lengkap (android/, pubspec.yaml, pubspec.lock,
+# analysis_options.yaml) karena dibangun oleh workflow di .github/workflows/.
+/01-week-*/android/
+/02-week-*/android/
+/03-week-*/android/
+/04-week-*/android/
+/05-week-*/android/
+/06-week-*/android/
+/07-week-*/android/
+/08-week-*/android/
+/09-week-*/android/
+/10-week-*/android/
+/11-week-*/android/
 **/ios/
 **/linux/
 **/macos/
@@ -25,6 +37,21 @@
 **/analysis_options.yaml
 **/pubspec.yaml
 **/pubspec.lock
+
+# Pengecualian untuk minggu 12-15: workflow CI membutuhkan manifes paket,
+# lockfile, dan konfigurasi analyzer yang ikut ter-commit.
+!12-week-*/pubspec.yaml
+!12-week-*/pubspec.lock
+!12-week-*/analysis_options.yaml
+!13-week-*/pubspec.yaml
+!13-week-*/pubspec.lock
+!13-week-*/analysis_options.yaml
+!14-week-*/pubspec.yaml
+!14-week-*/pubspec.lock
+!14-week-*/analysis_options.yaml
+!15-week-*/pubspec.yaml
+!15-week-*/pubspec.lock
+!15-week-*/analysis_options.yaml
 
 # Build dan test outputs
 **/build/
